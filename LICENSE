@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 GET-VLA contributors
+Copyright (c) 2026 GET-VLA website contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,13 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Scope of this license
----------------------
-This license applies to the original GET-VLA research software in this
-repository, including training, inference, evaluation and utility code,
-unless a file or directory specifies other terms.
-
-Third-party code and third-party portions of modified files remain subject
-to their respective licenses and notices. This license does not replace
-those terms or grant rights to the paper, figures, photos, videos, datasets,
-model weights, checkpoints or project website.
+Scope of this distribution
+--------------------------
+The MIT License above applies to the GET-VLA website implementation
+(HTML markup, CSS, JavaScript and the SVG site mark) only. It does not
+grant rights to the research paper, article text, figures, images, videos,
+datasets, trained weights or robot policy code. Those materials remain
+subject to their respective terms.

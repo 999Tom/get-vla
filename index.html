@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GET-VLA · Grounded Execution Tokens for Compact Vision-Language-Action Policies</title>
+<meta name="description" content="Four shared tokens connect the current scene and a task instruction to robot actions. Explore GET-VLA on 40 LIBERO tasks and three physical ALOHA tasks.">
+<meta name="author" content="Iok Tong Lei, Ying Jie Yap, Zhidong Deng">
+<meta name="theme-color" content="#fafbf9">
+<meta property="og:title" content="GET-VLA · Grounded Execution Tokens">
+<meta property="og:description" content="A compact vision-language-action policy for closed-loop robot manipulation.">
+<meta property="og:image" content="https://999tom.github.io/get-vla/assets/fig1.png">
+<meta property="og:url" content="https://999tom.github.io/get-vla/">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script src="./page.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#overview">Skip to research</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+<symbol id="cite" viewBox="0 0 24 24"><path d="M9 4H7a2 2 0 0 0-2 2v4q0 2-3 2 3 0 3 2v4a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v4q0 2 3 2-3 0-3 2v4a2 2 0 0 1-2 2h-2"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="./mark.svg" alt="" width="31" height="31">GET-VLA</a>
+<nav aria-label="Research"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#aloha">Real robot</a><a href="#citation">Citation</a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+<h1><em>GET-VLA</em><span>:</span> Grounded Execution Tokens<br> for Compact Vision-Language-Action Policies</h1>
+<p class="authors">Iok Tong Lei <i>·</i> Ying Jie Yap <i>·</i> Zhidong Deng<sup title="Corresponding author">*</sup></p>
+<p class="affil">Department of Computer Science and Technology, Tsinghua University</p>
+<div class="actions">
+<a class="btn primary" href="https://github.com/999tom/get-vla" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#code"/></svg>Code<svg class="out" aria-hidden="true"><use href="#external"/></svg></a>
+<a class="btn watch" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor" stroke="none"/></svg>Video</a>
+<a class="btn" href="#citation"><svg aria-hidden="true"><use href="#cite"/></svg>BibTeX</a>
+</div></div></div>
+<div class="wrap">
+<figure class="examples" aria-label="Selected LIBERO execution comparisons">
+<div class="gallery">
+<div class="task"><div class="kicker"><b></b>LIBERO <span id="suite">Spatial</span></div>
+<div aria-live="polite"><p id="command">Pick up the black bowl from table center and place it on the plate.</p></div>
+<div class="chooser"><button id="prev" aria-label="Previous task"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<span id="page">01 / 04</span><button id="next" aria-label="Next task"><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+</div>
+<div class="frames">
+<div><img src="./assets/sim/3.jpg" alt="Black bowl and plate at the start of the task"><span>Start</span></div>
+<div><img src="./assets/sim/4.jpg" alt="Robot manipulating the bowl"><span>60%</span></div>
+<div><img src="./assets/sim/5.jpg" alt="Bowl placed on plate"><span>End</span></div>
+</div>
+</div>
+<figcaption class="compare"><div class="switch" role="group" aria-label="Choose policy"><button aria-pressed="true" data-model="get">GET-VLA</button><button aria-pressed="false" data-model="xs">XS-VLA</button></div>
+<span class="outcome" id="outcome" aria-live="polite">Success</span>
+<span class="where">Selected trials · Figure 4</span></figcaption>
+</figure>
+<section id="overview" class="section">
+<div class="statline">
+<div><strong>92.75<small>%</small></strong><span>Mean LIBERO success</span></div>
+<div><strong>40</strong><span>Tasks per policy</span></div>
+<div><strong>4</strong><span>Shared execution tokens</span></div>
+<div><strong>244.85<small>M</small></strong><span>Stored parameters at deployment</span></div>
+</div>
+<div class="abstract"><h2>Abstract</h2><p>A task instruction stays the same while a robot's next action changes with the scene. How should a compact policy learn an action-conditioning representation that retains the task goal and captures information relevant to subsequent observations? We introduce Grounded Execution Tokens (GET), a continuous execution interface jointly shaped by task discrimination and spatial future-feature prediction. Both objectives supervise the same observation-and-instruction-conditioned tokens used for action generation, coupling task information and predictive learning to control through a compact representation. GET updates at each policy query and requires no execution-stage annotations or generated subtask descriptions. The auxiliary prediction heads are used only during training. Built on <a href="https://999tom.github.io/xs-vla/" target="_blank" rel="noopener">XS-VLA</a>, GET-VLA achieves 92.75% mean success across two training seeds on LIBERO, 2.50 percentage points above XS-VLA’s reported two-seed mean, with one policy jointly trained on 40 tasks. Component ablations support jointly supervising the action-conditioning interface, while token interventions show that the policy uses GET and benefits from updating it during execution.</p></div>
+</section>
+<section class="section ruled" id="method">
+<div class="eyebrow">01 &nbsp; / &nbsp; Method</div>
+<h2>How do the tokens guide the next action?</h2>
+<p class="lead">The instruction stays fixed as the robot moves. At each policy query, four learnable queries read the current images and instruction. Their output vectors form the Grounded Execution Tokens (GET).</p>
+<div class="methodgrid">
+<figure><a class="zoom" href="./assets/fig2.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig2.png" alt="Figure 2. Four query tokens read the vision-language model and condition the action expert. Two auxiliary heads supervise the tokens during training."></a>
+<figcaption>Figure 2 · GET-VLA architecture. Select the diagram to enlarge.</figcaption></figure>
+<div class="steps">
+<h3>Learn the task</h3><p>A classifier predicts the whole task from the mean of the four tokens. The demonstrations need no additional labels for stages or subtasks.</p>
+<h3>Predict the future scene</h3><p>The same tokens predict a 4 × 4 grid of visual features for each camera, ten frames ahead. A frozen visual encoder supplies the training targets.</p>
+<h3>Update during execution</h3><p>The action expert receives GET, visual inputs and robot state. The policy executes ten actions before refreshing the tokens. The auxiliary heads are inactive at inference.</p>
+</div></div>
+<details><summary>Figure 1 · Overview of the training and control loop</summary><figure><a class="zoom" target="_blank" rel="noopener" href="./assets/fig1.png"><img loading="lazy" src="./assets/fig1.png" alt="Observation and instruction feed the VLM, which forms four tokens that drive the action expert."></a><figcaption>The future image supplies a training target. The direct visual and state pathways appear in Figure 2.</figcaption></figure></details>
+</section>
+<section id="results" class="section ruled">
+<div class="eyebrow">02 &nbsp; / &nbsp; Results</div><h2>Closed-loop control on LIBERO</h2>
+<p class="lead">Across two training seeds, GET-VLA completed 742 of 800 trials. Its largest gain over the published <a href="https://999tom.github.io/xs-vla/" target="_blank" rel="noopener">XS-VLA</a> results was on Goal, where success rose from 86.50% to 90.50%.</p>
+<div class="tabs" role="group" aria-label="Results view"><button aria-pressed="true" aria-controls="main-results">LIBERO</button><button aria-pressed="false" aria-controls="ablation">Ablations</button><button aria-pressed="false" aria-controls="robustness">LIBERO-Plus</button></div>
+<div class="panel" id="main-results"><p>GET-VLA scored <strong>92.75%</strong>, 2.50 percentage points above the published XS-VLA mean of 90.25%. The other policies use their original training and evaluation protocols.</p><div class="scroll" role="region" aria-label="Table 1 · Success by suite (%)" tabindex="0"><table><caption>Table 1 · Success by suite (%)</caption><thead><tr><th scope="col">Policy</th><th scope="col">Params (B)</th><th scope="col">Spatial</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">SmolVLA (0.24B)</th><td>0.24</td><td>87.00</td><td>93.00</td><td>88.00</td><td>63.00</td><td>82.75</td></tr>
+<tr><th scope="row">SmolVLA (0.45B)</th><td>0.45</td><td>90.00</td><td>96.00</td><td>92.00</td><td>71.00</td><td>87.30</td></tr>
+<tr><th scope="row">SmolVLA-MoE</th><td>0.80 / 0.50</td><td>87.00</td><td>93.00</td><td>93.00</td><td>65.00</td><td>84.25</td></tr>
+<tr><th scope="row">PHR-VLA</th><td>0.45</td><td>88.70</td><td>98.00</td><td>92.40</td><td>74.40</td><td>88.40</td></tr>
+<tr><th scope="row">SMILE-SmolVLA</th><td>0.40</td><td>84.80</td><td>95.00</td><td>86.80</td><td>63.60</td><td>82.60</td></tr>
+<tr><th scope="row">TILDE (SmolVLA)</th><td>—</td><td>88.00</td><td>96.60</td><td>94.00</td><td>79.60</td><td>89.60</td></tr>
+<tr><th scope="row">SmolVLA+Backtrack</th><td>0.454</td><td>89.76</td><td>94.52</td><td>93.96</td><td>68.40</td><td>86.66</td></tr>
+<tr><th scope="row"><a href="https://999tom.github.io/xs-vla/" target="_blank" rel="noopener">XS-VLA</a></th><td>0.244</td><td>93.00</td><td>92.00</td><td>86.50</td><td>89.50</td><td>90.25</td></tr>
+<tr class="hl"><th scope="row">GET-VLA</th><td>0.24485</td><td>96.00</td><td>94.50</td><td>90.50</td><td>90.00</td><td>92.75</td></tr>
+</tbody></table></div><p class="note">GET-VLA used 100 trials per suite per seed at 80K updates. Seeds 1000 and 1002 scored 93.50% and 92.00%. SmolVLA-MoE lists stored and active parameters and its reported overall score. Backtrack values follow the derivation in Appendix A.1.</p></div>
+<div class="panel" id="ablation"><p>On the same training seed, adding future prediction to task classification raised success from 87.25% to 93.50%. Future prediction alone scored 77.00%.</p><div class="scroll" role="region" aria-label="Table 2 · Component comparisons (%)" tabindex="0"><table><caption>Table 2 · Component comparisons (%)</caption><thead><tr><th scope="col">Configuration</th><th scope="col">Spatial</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead><tbody><tr class="hl"><th scope="row">Full GET</th><td>96</td><td>96</td><td>93</td><td>89</td><td>93.50</td></tr>
+<tr><th scope="row">Without task classification</th><td>90</td><td>91</td><td>46</td><td>81</td><td>77.00</td></tr>
+<tr><th scope="row">Without future prediction</th><td>94</td><td>94</td><td>80</td><td>81</td><td>87.25</td></tr>
+<tr><th scope="row">Without both auxiliary losses</th><td>82</td><td>86</td><td>72</td><td>84</td><td>81.00</td></tr>
+<tr><th scope="row">2 × 2 future grid</th><td>92</td><td>91</td><td>87</td><td>80</td><td>87.50</td></tr>
+<tr><th scope="row">Future prediction on visual features</th><td>85</td><td>92</td><td>85</td><td>81</td><td>85.75</td></tr>
+</tbody></table></div><p class="note">All rows use seed 1000 with 100 trials per suite. The run without either auxiliary loss scored 81.00% on the first ten trials per task and 81.50% across all 800 trials.</p></div>
+<div class="panel" id="robustness"><p>Camera changes were the largest weakness. Success dropped from 52.50% with XS-VLA to 25.50% with GET-VLA. GET-VLA improved under changes in lighting, language and background.</p><div class="scroll" role="region" aria-label="Table 11 · LIBERO-Plus subset" tabindex="0"><table><caption>Table 11 · LIBERO-Plus subset</caption><thead><tr><th scope="col">Perturbation</th><th scope="col">XS-VLA (%)</th><th scope="col">GET-VLA (%)</th><th scope="col">Change (pp)</th></tr></thead><tbody><tr><th scope="row">Background</th><td>54.00</td><td>60.50</td><td>+6.50</td></tr>
+<tr><th scope="row">Camera</th><td>52.50</td><td>25.50</td><td>−27.00</td></tr>
+<tr><th scope="row">Language</th><td>64.00</td><td>73.00</td><td>+9.00</td></tr>
+<tr><th scope="row">Lighting</th><td>61.75</td><td>72.50</td><td>+10.75</td></tr>
+<tr><th scope="row">Layout</th><td>77.50</td><td>60.00</td><td>−17.50</td></tr>
+<tr><th scope="row">Robot initialization</th><td>52.50</td><td>52.25</td><td>−0.25</td></tr>
+<tr><th scope="row">Pooled</th><td>57.35</td><td>56.81</td><td>−0.54</td></tr>
+<tr class="hl"><th scope="row">Macro mean</th><td>60.38</td><td>57.29</td><td>−3.08</td></tr>
+</tbody></table></div><p class="note">One evaluation round covered 2,040 trials per policy, with 40 for layout and 400 for each other category. The macro mean weights categories equally. Changes use unrounded scores. Sensor noise was excluded.</p></div>
+
+<div class="control"><h3>What happens if GET stops updating?</h3><p>With seed 1000, reusing the initial tokens for an entire rollout reduced success from <strong>93.50% to 83.75%</strong>, even as the robot continued to receive current images and state. Replacing the tokens with zeros reduced success to 61.50% and also shifted the input distribution.</p></div>
+<figure><a class="zoom" href="./assets/fig3.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig3.png" alt="Figure 3 compares normal, zeroed and fixed-initial GET. The largest decline with fixed-initial tokens occurs in Goal."></a><figcaption>Figure 3 · Both interventions use the same 80K checkpoint and 100 trials per suite.</figcaption></figure>
+<details><summary>Figures 4 and 5 · Paired execution examples</summary>
+<p>Each pair begins with the same images, state and instruction. The columns show the start, 60% and end of each run. Red marks an XS-VLA failure and green marks a GET-VLA success. These selected cases illustrate different outcomes.</p>
+<figure><a class="zoom" href="./assets/fig4.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig4.png" alt="Four selected LIBERO task pairs across Spatial, Object, Goal and Long."></a><figcaption>Figure 4 · One example from each suite.</figcaption></figure>
+<figure><a class="zoom" href="./assets/fig5.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig5.png" alt="Six additional paired LIBERO executions with contrasting outcomes."></a><figcaption>Figure 5 · Six additional comparisons.</figcaption></figure></details>
+</section>
+<section class="section ruled" id="aloha">
+<div class="eyebrow">03 &nbsp; / &nbsp; Real robot</div>
+<h2>Three tasks on ALOHA</h2>
+<p class="lead">One policy trained jointly on all three tasks. At 100K updates, the robot placed the cup on the plate in all 20 trials. Stacking cubes remained the most difficult task.</p>
+<figure id="demo" class="movie">
+<div class="movie-heading"><h3 id="demo-title">ALOHA in action</h3><a class="download" href="./assets/aloha.mp4" download="GET-VLA_ALOHA.mp4">Download MP4 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div>
+<video id="aloha-video" aria-labelledby="demo-title" aria-describedby="demo-note" controls playsinline preload="metadata" width="1280" height="720" poster="./assets/aloha-poster.jpg" src="./assets/aloha.mp4">
+<a href="./assets/aloha.mp4">Open the ALOHA demonstration</a>
+</video>
+<div class="chapters" role="group" aria-label="Jump to a video segment" hidden>
+<button type="button" data-start="0"><span>0:00</span>Cup</button>
+<button type="button" data-start="9"><span>0:09</span>Cubes</button>
+<button type="button" data-start="20.7"><span>0:21</span>Spoon and bowl</button>
+<button type="button" data-start="32.5"><span>0:33</span>Stacking failure</button>
+<button type="button" data-start="41.2"><span>0:41</span>Missed grasp</button>
+</div>
+<figcaption id="demo-note">Three successful attempts per task at original speed, followed by side-by-side comparisons of successful and failed attempts. The robot leaves the cubes unstacked in one trial and misses the spoon in another.</figcaption>
+</figure>
+<div class="robotgrid"><div>
+<div class="trial"><h3>Cup placement</h3><p><strong>20</strong> / 20 <span>100%</span></p></div>
+<div class="trial"><h3>Spoon and bowl placement</h3><p><strong>18</strong> / 20 <span>90%</span></p></div>
+<div class="trial"><h3>Block stacking</h3><p><strong>4</strong> / 20 <span>20%</span></p></div>
+<p class="note">Success counts cover 20 evaluation trials per task. The video shows selected demonstrations.</p></div>
+<figure><a class="zoom" href="./assets/fig6.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig6.png" alt="Cup placement, spoon and bowl placement and block stacking from initial scene to final release."></a><figcaption>Figure 6 · One successful execution per task, shown from left to right.</figcaption></figure></div>
+</section>
+<section class="section ruled" id="citation">
+<div class="eyebrow">04 &nbsp; / &nbsp; Citation</div>
+<div class="citehead"><h2>BibTeX</h2><button id="copyBtn" class="btn"><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+<pre><code id="bib">@misc{lei2026getvla,
+  title  = {{GET-VLA}: Grounded Execution Tokens for Compact Vision-Language-Action Policies},
+  author = {Lei, Iok Tong and Yap, Ying Jie and Deng, Zhidong},
+  year   = {2026},
+  url    = {https://999tom.github.io/get-vla/}
+}</code></pre>
+<p class="note">* Corresponding author &nbsp;·&nbsp; <a href="mailto:michael@mail.tsinghua.edu.cn">Zhidong Deng</a></p>
+</section>
+<footer><span>© 2026 GET-VLA authors &nbsp;·&nbsp; <a href="./LICENSE">Website code license</a></span><a href="#top">Back to top ↑</a></footer>
+</div></main>
+</body></html>
