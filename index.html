@@ -33,7 +33,17 @@
 .statline div+div{border-color:#ccd6ed}
 #aloha{padding-top:37px}
 #aloha h2{margin-top:0}
-.pair-tip{margin:18px 0}
+.policy-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,48px);margin:26px 0}
+.policy-pair>div{border-top:2px solid #a4afbe;padding-top:14px}
+.policy-pair>div+div{border-color:var(--blue)}
+.policy-pair h3{font-size:21px}
+.policy-pair>div+div h3{color:var(--blue)}
+.policy-pair p,.goal-result p:not(.note){font-size:16px;color:#36455a;line-height:1.62}
+.goal-result{border-radius:10px;background:var(--soft);padding:21px 24px}
+.goal-result strong{color:#1938a8;white-space:nowrap}
+.goal-result .note{margin-top:10px}
+.pair-tip{margin:23px 0 14px}
+@media(max-width:730px){.policy-pair{grid-template-columns:1fr;gap:18px;margin:20px 0}.goal-result{padding:16px}.policy-pair h3{font-size:19px}}
 #comparisons .examples{margin:0 0 34px}
 #citation details{margin:22px 0}
 @media(min-width:971px){.gallery{grid-template-columns:1.15fr 3fr}.task{padding:18px;gap:9px}#command{font-size:clamp(19px,1.78vw,23px)}}
@@ -131,8 +141,17 @@ nav a:nth-child(4){display:inline}
 </section>
 <section id="comparisons" class="section ruled">
 <div class="eyebrow">03 &nbsp; / &nbsp; Comparisons</div>
-<h2>How does GET-VLA compare with XS-VLA?</h2>
-<p class="lead">GET-VLA improved mean LIBERO success by <strong>2.50 percentage points</strong> over the published <a href="https://999tom.github.io/xs-vla/" target="_blank" rel="noopener">XS-VLA</a> result. The largest gain came on Goal, where success rose from 86.50% to 90.50%.</p>
+<h2>What does GET add to XS-VLA?</h2>
+<p class="lead">Both policies use fresh observations to replan. GET changes how the policy learns to keep the task goal in view as the scene changes.</p>
+<div class="policy-pair">
+<div><h3><a href="https://999tom.github.io/xs-vla/" target="_blank" rel="noopener">XS-VLA</a></h3>
+<p>Spatial distillation (CSD) teaches the backbone where to look. Latent flow matching (LFM) uses demonstrations to shape action learning. At deployment, the demonstration latent stays fixed at zero. The policy learns how the current scene relates to the goal implicitly through action training.</p></div>
+<div><h3>GET-VLA</h3>
+<p>GET-VLA keeps CSD and LFM and adds four tokens that carry the instruction to the action expert. Two training signals directly shape those same tokens. Task classification encourages them to retain the goal, while predicting regional visual features ten frames ahead encourages them to track what may change next.</p></div>
+</div>
+<div class="goal-result"><h3>Where does the difference show up?</h3>
+<p>On LIBERO-Goal, similar scenes call for different actions depending on the instruction. In our matched training runs, XS-VLA succeeded in <strong>81 of 100</strong> Goal trials and GET-VLA in <strong>93 of 100</strong>. This was the largest difference across the four suites.</p>
+<p class="note">Across all 400 trials per policy, XS-VLA scored 89.50% and GET-VLA scored 93.50%. Both used seed 1000 and 80K updates. Individual trials could differ in starting state and action noise.</p></div>
 <p class="note pair-tip">Switch between policies to see how each handled the same starting scene and instruction in four selected trials.</p>
 <figure class="examples" aria-label="Selected LIBERO execution comparisons">
 <div class="gallery">
@@ -152,7 +171,7 @@ nav a:nth-child(4){display:inline}
 <span class="where">Selected trials · Figure 4</span></figcaption>
 </figure>
 <div class="tabs" role="group" aria-label="Results view"><button aria-pressed="true" aria-controls="main-results">LIBERO</button><button aria-pressed="false" aria-controls="ablation">Ablations</button><button aria-pressed="false" aria-controls="robustness">LIBERO-Plus</button></div>
-<div class="panel" id="main-results"><p>GET-VLA and XS-VLA report two-seed means. Other policies follow their original training and evaluation protocols.</p><div class="scroll" role="region" aria-label="Table 1 · Success by suite (%)" tabindex="0"><table><caption>Table 1 · Success by suite (%)</caption><thead><tr><th scope="col">Policy</th><th scope="col">Params (B)</th><th scope="col">Spatial</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">SmolVLA (0.24B)</th><td>0.24</td><td>87.00</td><td>93.00</td><td>88.00</td><td>63.00</td><td>82.75</td></tr>
+<div class="panel" id="main-results"><p>Across two training seeds, GET-VLA averaged <strong>92.75%</strong> versus the published XS-VLA mean of <strong>90.25%</strong>, a difference of 2.50 percentage points. This table uses each study’s evaluation protocol. The comparison above uses one local run per policy.</p><div class="scroll" role="region" aria-label="Table 1 · Success by suite (%)" tabindex="0"><table><caption>Table 1 · Success by suite (%)</caption><thead><tr><th scope="col">Policy</th><th scope="col">Params (B)</th><th scope="col">Spatial</th><th scope="col">Object</th><th scope="col">Goal</th><th scope="col">Long</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">SmolVLA (0.24B)</th><td>0.24</td><td>87.00</td><td>93.00</td><td>88.00</td><td>63.00</td><td>82.75</td></tr>
 <tr><th scope="row">SmolVLA (0.45B)</th><td>0.45</td><td>90.00</td><td>96.00</td><td>92.00</td><td>71.00</td><td>87.30</td></tr>
 <tr><th scope="row">SmolVLA-MoE</th><td>0.80 / 0.50</td><td>87.00</td><td>93.00</td><td>93.00</td><td>65.00</td><td>84.25</td></tr>
 <tr><th scope="row">PHR-VLA</th><td>0.45</td><td>88.70</td><td>98.00</td><td>92.40</td><td>74.40</td><td>88.40</td></tr>
@@ -179,7 +198,7 @@ nav a:nth-child(4){display:inline}
 <tr class="hl"><th scope="row">Macro mean</th><td>60.38</td><td>57.29</td><td>−3.08</td></tr>
 </tbody></table></div><p class="note">One evaluation round covered 2,040 trials per policy, with 40 for layout and 400 for each other category. The macro mean weights categories equally. Changes use unrounded scores. Sensor noise was excluded.</p></div>
 
-<div class="control"><h3>What happens if GET stops updating?</h3><p>With seed 1000, reusing the initial tokens for an entire rollout reduced success from <strong>93.50% to 83.75%</strong>, even as the robot continued to receive current images and state. Replacing the tokens with zeros reduced success to 61.50% and also shifted the input distribution.</p></div>
+<div class="control"><h3>What happens if GET stops updating?</h3><p>We kept the same GET-VLA checkpoint and continued to supply fresh images and robot state. Holding the four tokens at their initial values reduced overall success from <strong>93.50% to 83.75%</strong>. On Goal, success fell from <strong>93% to 64%</strong>. These results support refreshing the tokens as the scene changes. Replacing the tokens with zeros reduced success to 61.50% and also shifted the input distribution.</p></div>
 <figure><a class="zoom" href="./assets/fig3.png" target="_blank" rel="noopener"><img loading="lazy" src="./assets/fig3.png" alt="Figure 3 compares normal, zeroed and fixed-initial GET. The largest decline with fixed-initial tokens occurs in Goal."></a><figcaption>Figure 3 · Both interventions use the same 80K checkpoint and 100 trials per suite.</figcaption></figure>
 <details><summary>Figures 4 and 5 · Paired execution examples</summary>
 <p>Each pair begins with the same images, state and instruction. The columns show the start, 60% and end of each run. Red marks an XS-VLA failure and green marks a GET-VLA success. These selected cases illustrate different outcomes.</p>
